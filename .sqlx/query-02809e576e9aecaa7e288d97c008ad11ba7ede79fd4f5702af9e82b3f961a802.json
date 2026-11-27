@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH gone AS (\n             DELETE FROM installation i WHERE i.uuid = $1\n             RETURNING i.component, i.first_seen, i.last_seen,\n                 (SELECT r.version FROM report r WHERE r.installation = i.pk\n                  ORDER BY r.day DESC LIMIT 1) AS version\n         )\n         INSERT INTO departure (day, component, version, reported_days, count)\n         SELECT (now() AT TIME ZONE 'UTC')::date, component, coalesce(version, 'unknown'),\n                CASE WHEN last_seen - first_seen < 7 THEN '<7'\n                     WHEN last_seen - first_seen < 30 THEN '<30'\n                     WHEN last_seen - first_seen < 90 THEN '<90'\n                     WHEN last_seen - first_seen < 365 THEN '<365'\n                     ELSE 'more' END,\n                1\n         FROM gone\n         ON CONFLICT (day, component, version, reported_days)\n         DO UPDATE SET count = departure.count + 1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "02809e576e9aecaa7e288d97c008ad11ba7ede79fd4f5702af9e82b3f961a802"
+}

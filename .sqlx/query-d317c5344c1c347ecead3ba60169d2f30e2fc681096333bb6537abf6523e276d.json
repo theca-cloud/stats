@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO report (installation, day, version, os, arch, package, counts)\n         VALUES ($1, (now() AT TIME ZONE 'UTC')::date, $2, $3, $4, $5, $6)\n         ON CONFLICT (installation, day) DO UPDATE SET\n             version = EXCLUDED.version, os = EXCLUDED.os, arch = EXCLUDED.arch,\n             package = EXCLUDED.package, counts = EXCLUDED.counts",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d317c5344c1c347ecead3ba60169d2f30e2fc681096333bb6537abf6523e276d"
+}

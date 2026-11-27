@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM report\n         WHERE day < ((now() AT TIME ZONE 'UTC')::date - make_interval(months => $1))::date",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "acabe006c3b5e937717f2509474df8bd12044e4682408fdbdecef9451e03a21d"
+}
