@@ -1,0 +1,128 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --accent: #0f766e;
+  --error: #b91c1c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1220;
+    --fg: #e2e8f0;
+    --muted: #94a3b8;
+    --line: #1e293b;
+    --accent: #2dd4bf;
+    --error: #f87171;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 0 16px 48px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 15px/1.5 system-ui, sans-serif;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 16px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 0 8px;
+}
+header h1 {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 1.4rem;
+}
+main {
+  max-width: 960px;
+  margin: 0 auto;
+}
+section {
+  margin: 28px 0;
+}
+h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+.note {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.filters {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+}
+label {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+select,
+input,
+button {
+  font: inherit;
+  padding: 6px 10px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+button {
+  cursor: pointer;
+}
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cards strong {
+  font-size: 1.6rem;
+  color: var(--accent);
+}
+.chart {
+  width: 100%;
+  min-height: 240px;
+}
+/* A table wider than the screen scrolls in its own box, not the page. */
+.table {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+td.n,
+th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.login {
+  max-width: 320px;
+  margin: 15vh auto;
+  display: grid;
+  gap: 16px;
+}
+.login .error {
+  margin: 0;
+  color: var(--error);
+}

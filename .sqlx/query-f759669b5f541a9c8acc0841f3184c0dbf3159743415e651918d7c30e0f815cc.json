@@ -1,0 +1,38 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH today AS (SELECT (now() AT TIME ZONE 'UTC')::date AS day),\n                months AS (\n                    SELECT m::date AS month\n                    FROM today, generate_series(\n                        date_trunc('month', (today.day - ($1::int - 1))::timestamp),\n                        today.day::timestamp,\n                        interval '1 month') AS m\n                )\n           SELECT extract(epoch FROM month)::bigint AS \"x!\",\n                  (SELECT count(*) FROM installation i\n                    WHERE date_trunc('month', i.first_seen::timestamp)::date = month\n                      AND ($2::text IS NULL OR i.component = $2))::bigint AS \"arrivals!\",\n                  (SELECT coalesce(sum(d.count), 0) FROM departure d\n                    WHERE date_trunc('month', d.day::timestamp)::date = month\n                      AND ($2::text IS NULL OR d.component = $2))::bigint AS \"departures!\"\n           FROM months\n           ORDER BY 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "x!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "arrivals!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "departures!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "f759669b5f541a9c8acc0841f3184c0dbf3159743415e651918d7c30e0f815cc"
+}

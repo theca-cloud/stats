@@ -1,0 +1,57 @@
+# The checks, on every push to any branch and on every tag, when something built or
+# tested changed (Gitea sends no pull requests here); manual runs always. A commit on
+# several refs is tested once per ref: release.yaml and rc.yaml depend on this workflow,
+# and depends_on only links workflows of the same run. Each step is a part of
+# scripts/ci.sh, so a red step says what failed.
+when:
+  - event: push
+    # Nothing built or tested changed: docs, repo housekeeping.
+    path:
+      exclude: ["**/*.md", ".claude/**", ".mcp.json", "LICENSE", ".gitignore", ".dockerignore", "cliff.toml", "docker-compose.yml"]
+  # prod and the version tags, whatever changed: Woodpecker can't reuse a
+  # commit's earlier run, and release.yaml waits on this one.
+  - event: push
+    branch: prod
+  - event: tag
+    ref: refs/tags/[0-9]*
+  - event: manual
+
+# The same service as docker-compose.yml.
+services:
+  - name: postgres
+    image: postgres:18
+    environment:
+      POSTGRES_USER: stats
+      POSTGRES_PASSWORD: stats
+      POSTGRES_DB: stats
+
+# Built and pushed from a dev machine by core's scripts/ci-image.sh (cargo-deny,
+# sqlx-cli, the Rust toolchain); tag = the Rust version in rust-toolchain.toml.
+variables:
+  - &rust
+    image: git.pband.ch/theca/ci-rust:1.98.0
+    pull: true
+    environment:
+      DATABASE_URL: postgres://stats:stats@postgres:5432/stats
+      # Builds use the committed .sqlx/ metadata, never the live database.
+      SQLX_OFFLINE: "true"
+
+steps:
+  # Licences and advisories: no build, so it runs alongside the others.
+  - name: deny
+    <<: *rust
+    depends_on: []
+    commands:
+      - scripts/ci.sh deny
+
+  - name: lint
+    <<: *rust
+    depends_on: []
+    commands:
+      - scripts/ci.sh lint
+
+  - name: test
+    <<: *rust
+    depends_on: [lint]
+    commands:
+      - scripts/ci.sh test

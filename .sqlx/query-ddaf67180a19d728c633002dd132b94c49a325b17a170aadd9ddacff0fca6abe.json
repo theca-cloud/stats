@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO installation (uuid, component, first_seen, last_seen)\n         VALUES ($1, $2, (now() AT TIME ZONE 'UTC')::date, (now() AT TIME ZONE 'UTC')::date)\n         ON CONFLICT (uuid) DO UPDATE SET last_seen = EXCLUDED.last_seen\n         RETURNING pk, component",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pk",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "installation",
+            "name": "pk"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "component",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "installation",
+            "name": "component"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "ddaf67180a19d728c633002dd132b94c49a325b17a170aadd9ddacff0fca6abe"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM installation\n         WHERE last_seen < ((now() AT TIME ZONE 'UTC')::date - make_interval(months => $1))::date",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "adbbcdef9658ea63b047ed5dc660ec91cffbbd0ae240ee4aa16f4b804ec0b560"
+}

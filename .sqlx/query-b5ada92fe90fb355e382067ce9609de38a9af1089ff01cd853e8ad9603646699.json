@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH average AS (\n               SELECT component, os || ' ' || arch || ' ' || package AS system,\n                      sum(count)::float8 / $1::int::float8 AS average\n               FROM check_count\n               WHERE new_day AND day > (now() AT TIME ZONE 'UTC')::date - $1::int\n                 AND ($2::text IS NULL OR component = $2)\n               GROUP BY component, os, arch, package\n           ),\n           ranked AS (\n               SELECT *, row_number() OVER (PARTITION BY component ORDER BY average DESC, system) AS rank\n               FROM average\n           )\n           SELECT component AS \"component!\", system AS \"system!\", average AS \"average!\"\n           FROM ranked WHERE rank <= $3\n           ORDER BY component, average DESC, system",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "component!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "check_count",
+            "name": "component"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "system!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "average!",
+        "type_info": "Float8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "b5ada92fe90fb355e382067ce9609de38a9af1089ff01cd853e8ad9603646699"
+}

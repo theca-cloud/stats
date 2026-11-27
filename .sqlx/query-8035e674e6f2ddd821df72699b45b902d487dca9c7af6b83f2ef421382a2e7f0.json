@@ -1,0 +1,46 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH latest AS (\n               SELECT DISTINCT ON (r.installation) i.component, r.counts\n               FROM report r JOIN installation i ON i.pk = r.installation\n               WHERE r.day > (now() AT TIME ZONE 'UTC')::date - $1::int\n                 AND ($2::text IS NULL OR i.component = $2)\n               ORDER BY r.installation, r.day DESC\n           ),\n           flat AS (\n               SELECT l.component, e.key, e.value\n               FROM latest l, jsonb_each(l.counts) AS e\n               WHERE jsonb_typeof(e.value) <> 'object'\n               UNION ALL\n               -- Postgres may run the function on a row before the WHERE drops it: a\n               -- scalar is turned into an empty object, not left to raise\n               SELECT l.component, e.key || '.' || f.key, f.value\n               FROM latest l, jsonb_each(l.counts) AS e,\n                    jsonb_each(CASE WHEN jsonb_typeof(e.value) = 'object' THEN e.value ELSE '{}'::jsonb END) AS f\n               WHERE jsonb_typeof(e.value) = 'object'\n           ),\n           grouped AS (\n               SELECT component, key, value #>> '{}' AS bucket, count(*) AS installations\n               FROM flat\n               GROUP BY component, key, value\n           ),\n           ranked AS (\n               SELECT *, row_number() OVER (PARTITION BY component, key\n                                            ORDER BY installations DESC, bucket) AS rank\n               FROM grouped\n           )\n           -- A key has a handful of buckets, but `os_version` is free text: past the\n           -- first `TABLE_ROWS` values the rest are one row, \"(others)\"\n           SELECT component AS \"component!\", key AS \"key!\",\n                  CASE WHEN rank <= $3 THEN bucket ELSE '(others)' END AS \"bucket!\",\n                  sum(installations)::bigint AS \"installations!\"\n           FROM ranked\n           GROUP BY component, key, 3\n           ORDER BY component, key",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "component!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "key!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "bucket!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "installations!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "8035e674e6f2ddd821df72699b45b902d487dca9c7af6b83f2ef421382a2e7f0"
+}

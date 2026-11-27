@@ -1,0 +1,33 @@
+[package]
+name = "theca-stats"
+version = "0.1.0"
+edition = "2024"
+description = "The collector behind stats.theca.rs: counts Theca's update checks and keeps its installations' daily reports"
+license = "AGPL-3.0-only"
+repository = "https://github.com/theca-cloud/stats"
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+argon2 = "0.6.0"
+axum = "0.8.9"
+getrandom = "0.4.3"
+maud = { version = "0.27.0", features = ["axum"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "http2"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+semver = "1.0.28"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "migrate", "macros", "uuid", "json", "time"] }
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "signal", "net", "time"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+uuid = { version = "1.29.3", features = ["serde"] }
+
+[dev-dependencies]
+http-body-util = "0.1.5"
+tower = { version = "0.5.3", features = ["util"] }
+uuid = { version = "1.29.3", features = ["v4"] }

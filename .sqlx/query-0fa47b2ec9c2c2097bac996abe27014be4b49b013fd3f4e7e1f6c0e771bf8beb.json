@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT component AS \"component!\", count(*)::bigint AS \"installations!\"\n           FROM installation\n           WHERE last_seen > (now() AT TIME ZONE 'UTC')::date - $1::int\n             AND ($2::text IS NULL OR component = $2)\n           GROUP BY component ORDER BY component",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "component!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "installation",
+            "name": "component"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "installations!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "0fa47b2ec9c2c2097bac996abe27014be4b49b013fd3f4e7e1f6c0e771bf8beb"
+}
