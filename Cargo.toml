@@ -1,6 +1,6 @@
 [package]
 name = "theca-stats"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "The collector behind stats.theca.rs: counts Theca's update checks and keeps its installations' daily reports"
 license = "AGPL-3.0-only"
